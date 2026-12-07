@@ -1,6 +1,6 @@
 # status
 
-Answers a swarm as its master's lookup db has it: the nodes registered and whether each is active.
+Answers a swarm as its master's lookup db has it: the peers registered and whether each is active.
 
 ## Signature
 

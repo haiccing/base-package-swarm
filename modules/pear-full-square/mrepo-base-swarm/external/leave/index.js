@@ -1,4 +1,4 @@
-// leave: swarm/leave <position>, a node taken out of its swarm's lookup db
+// leave: swarm/leave <position>, a peer taken out of its swarm's lookup db
 // and torn down (README.md beside it).
 import { shortcutsAt } from 'mrepo-base-xpath'
 import { position, swarmAt, commands } from '../../internal/swarm.js'
@@ -7,14 +7,14 @@ import { position, swarmAt, commands } from '../../internal/swarm.js'
 export async function leave (exec, { uri }, { run = null } = {}) {
   const { at, name, above } = position(uri)
   if (exec.resumed) {
-    if (exec.resumed.error) throw new Error(`the node not taken out: ${exec.resumed.error}`)
+    if (exec.resumed.error) throw new Error(`the peer not taken out: ${exec.resumed.error}`)
     exec.log('info', 'left', { at, ...exec.resumed.output })
     return { left: at, ...exec.resumed.output }
   }
   const swarm = await swarmAt(exec, above)
   if (name === swarm.master) throw new Error(`${at} is the swarm's master: it does not leave`)
   const link = (await shortcutsAt(exec, at))[0]
-  if (!link) throw new Error(`no node there: ${at}`)
+  if (!link) throw new Error(`no peer there: ${at}`)
   const send = commands(exec, run)
   exec.log('verbose', 'leaving', { at, mrepo: link.mrepo })
   return exec.wait(async () => {

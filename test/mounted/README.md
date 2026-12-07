@@ -17,9 +17,9 @@ an action sends answered in its place.
 - **`create`**: it waits for its commands, in order: the swarm's node,
   its master deployed, brought into service and made the master;
   resumed, the swarm's document with where the lookup db is.
-- **`deploy`, `leave`, `status`**: a node deployed, in service, joined
+- **`deploy`, `leave`, `status`**: a peer deployed, in service, joined
   and registered at the master by this mrepo; below no swarm: refused; a
-  node taken out, then torn down; the swarm asked of its master.
+  peer taken out, then torn down; the swarm asked of its master.
 - **Its core type**, `types/swarm.avsc`: named as the package registers
   it, a `doc` on it and every field, its fields those of the document
   `create` writes.
@@ -29,5 +29,5 @@ an action sends answered in its place.
 
 ## Not here
 
-A swarm made on a running host, its nodes real: the `haicc` command's
+A swarm made on a running host, its peers real: the `haicc` command's
 swarm test.

@@ -42,9 +42,9 @@ const act = async (name, exec, form, how) => {
   const before = exec.entries.length
   try { return await mounted.actions.swarm[name](exec, form, how) } finally { if (exec.entries.length > before) logged.add(name) }
 }
-const NODE = 'haiccing/base-component-node'
+const PEER = 'haiccing/base-component-peer'
 const LOOKUP = { uri: 'swarm-1/master', machine: 'm', folder: '/work/mrepos/swarm-1/master', key: 'aa'.repeat(32), registry: 'bb'.repeat(32) }
-const SWARM = { 'main/swarms/swarm-1/.node.json': { kind: 'swarm', master: 'master', lease: 15000, lookup: LOOKUP }, 'main/swarms/swarm-1/node-1/.shortcuts.json': [{ mrepo: 'swarm-1/node-1', link: 'k' }] }
+const SWARM = { 'main/swarms/swarm-1/.node.json': { kind: 'swarm', master: 'master', lease: 15000, lookup: LOOKUP }, 'main/swarms/swarm-1/peer-1/.shortcuts.json': [{ mrepo: 'swarm-1/peer-1', link: 'k' }] }
 
 test('loaded as a runtime loads it: one protocol, swarm, its config and its actions', (t) => {
   t.alike(Object.keys(mounted.protocols), ['swarm'], 'the package provides the swarm protocol, and no other')
@@ -71,26 +71,26 @@ test('create: its commands, in order, then the swarm\'s document', async (t) => 
   const s = sent({ 'boot/deploy': { mrepo: 'swarm-1/master' }, 'rns/master': { lease: 15000, lookup: LOOKUP } })
   t.is(await act('create', exec, { uri: ['main', 'swarms/swarm-1'], args: [] }, { run: s.run }), null, 'it waits for its commands')
   t.alike(await exec.job(), { lease: 15000, lookup: LOOKUP })
-  t.alike(s.list, ['crud/create swarms/swarm-1 {"kind":"swarm"}', `boot/deploy swarms/swarm-1/master ${NODE}`, 'haicc swarms/swarm-1/master service/initialise', 'haicc swarms/swarm-1/master service/start', 'haicc swarms/swarm-1/master rns/master . swarm-1'], 'the swarm\'s node, its master deployed, in service, made the master')
+  t.alike(s.list, ['crud/create swarms/swarm-1 {"kind":"swarm"}', `boot/deploy swarms/swarm-1/master ${PEER}`, 'haicc swarms/swarm-1/master service/initialise', 'haicc swarms/swarm-1/master service/start', 'haicc swarms/swarm-1/master rns/master . swarm-1'], 'the swarm\'s peer, its master deployed, in service, made the master')
   const resumed = execution({}, { output: { lease: 15000, lookup: LOOKUP } })
   t.alike(await act('create', resumed, { uri: ['main', 'swarms/swarm-1'], args: [] }), { created: 'swarms/swarm-1', swarm: 'swarm-1', master: 'swarm-1/master', lease: 15000 }, 'resumed: answered')
   t.alike(resumed.written, { 'main/swarms/swarm-1/.node.json': { kind: 'swarm', master: 'master', lease: 15000, lookup: LOOKUP } }, 'its document: where the lookup db is')
 })
 
-test('deploy, leave, status: a node into the swarm and registered by this mrepo; taken out; the swarm asked of its master', async (t) => {
+test('deploy, leave, status: a peer into the swarm and registered by this mrepo; taken out; the swarm asked of its master', async (t) => {
   const exec = execution(SWARM)
-  const s = sent({ 'rns/join': { joined: 'swarm-1', uri: 'swarm-1/node-2', key: 'cc'.repeat(32), machine: 'm', folder: '/n2' } })
-  await act('deploy', exec, { uri: ['main', 'swarms/swarm-1/node-2'] }, { run: s.run })
-  t.alike(await exec.job(), { mrepo: 'swarm-1/node-2', package: NODE, registered: 'swarm-1/master' })
-  t.alike(s.list.map(l => l.split(' ').slice(0, 3).join(' ')), [`boot/deploy swarms/swarm-1/node-2 ${NODE}`, 'haicc swarms/swarm-1/node-2 service/initialise', 'haicc swarms/swarm-1/node-2 service/start', 'haicc swarms/swarm-1/node-2 rns/join', 'haicc swarms/swarm-1/master rns/register'], 'deployed, in service, joined, registered at the master')
+  const s = sent({ 'rns/join': { joined: 'swarm-1', uri: 'swarm-1/peer-2', key: 'cc'.repeat(32), machine: 'm', folder: '/n2' } })
+  await act('deploy', exec, { uri: ['main', 'swarms/swarm-1/peer-2'] }, { run: s.run })
+  t.alike(await exec.job(), { mrepo: 'swarm-1/peer-2', package: PEER, registered: 'swarm-1/master' })
+  t.alike(s.list.map(l => l.split(' ').slice(0, 3).join(' ')), [`boot/deploy swarms/swarm-1/peer-2 ${PEER}`, 'haicc swarms/swarm-1/peer-2 service/initialise', 'haicc swarms/swarm-1/peer-2 service/start', 'haicc swarms/swarm-1/peer-2 rns/join', 'haicc swarms/swarm-1/master rns/register'], 'deployed, in service, joined, registered at the master')
   t.ok(s.list.at(-1).includes('"by":"local/host"'), 'registered by this mrepo: the creator')
-  t.alike(await act('deploy', execution(SWARM, { output: { mrepo: 'swarm-1/node-2', package: NODE, registered: 'swarm-1/master' } }), { uri: ['main', 'swarms/swarm-1/node-2'] }), { deployed: 'swarms/swarm-1/node-2', mrepo: 'swarm-1/node-2', package: NODE, registered: 'swarm-1/master' }, 'resumed: answered')
-  await t.exception(act('deploy', execution(), { uri: ['main', 'swarms/swarm-1/node-2'] }), /not a swarm made here/, 'below what is no swarm made here: refused')
+  t.alike(await act('deploy', execution(SWARM, { output: { mrepo: 'swarm-1/peer-2', package: PEER, registered: 'swarm-1/master' } }), { uri: ['main', 'swarms/swarm-1/peer-2'] }), { deployed: 'swarms/swarm-1/peer-2', mrepo: 'swarm-1/peer-2', package: PEER, registered: 'swarm-1/master' }, 'resumed: answered')
+  await t.exception(act('deploy', execution(), { uri: ['main', 'swarms/swarm-1/peer-2'] }), /not a swarm made here/, 'below what is no swarm made here: refused')
   const out = execution(SWARM)
   const o = sent({})
-  await act('leave', out, { uri: ['main', 'swarms/swarm-1/node-1'] }, { run: o.run })
+  await act('leave', out, { uri: ['main', 'swarms/swarm-1/peer-1'] }, { run: o.run })
   await out.job()
-  t.alike(o.list, ['haicc swarms/swarm-1/master rns/leave . swarm-1/node-1', 'boot/teardown swarms/swarm-1/node-1'], 'leave: out of the lookup db, then torn down')
+  t.alike(o.list, ['haicc swarms/swarm-1/master rns/leave . swarm-1/peer-1', 'boot/teardown swarms/swarm-1/peer-1'], 'leave: out of the lookup db, then torn down')
   t.alike(await act('status', execution(SWARM), { uri: ['main', 'swarms/swarm-1'] }), { ran: ['haicc', 'swarms/swarm-1/master', 'rns/status'] }, 'status: the master\'s rns/status')
 })
 

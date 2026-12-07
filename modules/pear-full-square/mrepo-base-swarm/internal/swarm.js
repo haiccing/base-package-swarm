@@ -5,15 +5,15 @@ import { segmented, joined, within, ROOT } from 'mycelium-uri'
 import { send } from 'mrepo-base-request'
 import { shortcutsAt } from 'mrepo-base-xpath'
 
-// The package a swarm's node is deployed from: the cell.
-export const NODE_PACKAGE = 'haiccing/base-component-node'
-// The master's name in its swarm: its first node.
+// The package a swarm's peer is deployed from: the cell.
+export const PEER_PACKAGE = 'haiccing/base-component-peer'
+// The master's name in its swarm: its first peer.
 export const MASTER = 'master'
 export const NODE = '.node.json'
 const NAME = /^[a-z][a-z0-9-]*$/
 
 // The position a request names, as written at main: swarms/swarm-1,
-// swarms/swarm-1/node-2. -> { at, name, above } (above: the position
+// swarms/swarm-1/peer-2. -> { at, name, above } (above: the position
 // above it, null at the top of main)
 // log: none (the URI read; its callers say what they do with it)
 export function position (uri) {
@@ -21,7 +21,7 @@ export function position (uri) {
   const at = within('main', joined(segmented(uri)))
   if (at === null || at === '') throw new Error('missing argument: target')
   const names = at.split('/')
-  if (!names.every(n => NAME.test(n))) throw new Error(`not a position for a swarm or a node: ${at} (names of lowercase letters, digits, hyphens)`)
+  if (!names.every(n => NAME.test(n))) throw new Error(`not a position for a swarm or a peer: ${at} (names of lowercase letters, digits, hyphens)`)
   return { at, name: names.at(-1), above: names.length > 1 ? names.slice(0, -1).join('/') : null }
 }
 
@@ -47,7 +47,7 @@ export async function swarmAt (exec, at) {
 // log: none (each command is a request of its own, recorded as one)
 export const commands = (exec, run = null) => run ?? (async parts => {
   const r = exec.runtime
-  const form = await send({ dir: r.dir, uri: r.uri, submit: r.submit, answer: r.answer }, parts)
+  const form = await send({ dir: r.dir, uri: r.uri, submit: r.submit, completedBy: r.completedBy }, parts)
   if ('error' in form) throw new Error(`${parts.join(' ')}: ${form.error}`)
   return form.output ?? null
 })
@@ -57,7 +57,7 @@ export const commands = (exec, run = null) => run ?? (async parts => {
 export const deployedAt = async (exec, at) => (await shortcutsAt(exec, at))[0]?.mrepo ?? null
 
 // An mrepo brought into service, wherever it stands: a transition it has
-// made already is not made again (a swarm or a node half made, gone on with).
+// made already is not made again (a swarm or a peer half made, gone on with).
 // log: none (each command is a request of its own, recorded as one)
 export async function intoService (send, at) {
   for (const step of ['service/initialise', 'service/start']) {

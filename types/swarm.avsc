@@ -16,7 +16,7 @@
     {
       "name": "lease",
       "type": "long",
-      "doc": "how long a node stays active without renewing, in milliseconds"
+      "doc": "how long a peer stays active without renewing, in milliseconds"
     },
     {
       "name": "lookup",
@@ -52,7 +52,7 @@
           }
         ]
       },
-      "doc": "where its lookup db is, given to each node deployed into it"
+      "doc": "where its lookup db is, given to each peer deployed into it"
     }
   ]
 }

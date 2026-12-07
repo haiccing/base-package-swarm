@@ -1,5 +1,5 @@
 import test from 'brittle'
-import { create, deploy, leave, status, NODE_PACKAGE } from '../index.js'
+import { create, deploy, leave, status, PEER_PACKAGE } from '../index.js'
 
 // An execution as an action sees it: main's files by path, what it wrote,
 // the job it waits for, the command it ran here.
@@ -31,7 +31,7 @@ test('create: the swarm\'s node, its master deployed, in service and made the ma
   t.alike(await exec.job(), { lease: 3000, lookup: LOOKUP }, 'what its job answers: the lease and the lookup')
   t.alike(s.list, [
     'crud/create swarms/swarm-1 {"kind":"swarm"}',
-    `boot/deploy swarms/swarm-1/master ${NODE_PACKAGE}`,
+    `boot/deploy swarms/swarm-1/master ${PEER_PACKAGE}`,
     'haicc swarms/swarm-1/master service/initialise',
     'haicc swarms/swarm-1/master service/start',
     'haicc swarms/swarm-1/master rns/master . swarm-1 3'
@@ -50,39 +50,39 @@ test('create: the swarm\'s node, its master deployed, in service and made the ma
   await t.exception(create(execution(SWARM), { uri: ['main', 'swarms/swarm-1'] }), /a swarm already: swarms\/swarm-1/)
   await t.exception(create(execution({ 'main/notes/.node.json': { x: 1 } }), { uri: ['main', 'notes'] }), /notes exists, and is no swarm/)
   await t.exception(create(execution(), { uri: ['main', '.'] }), /missing argument: target/)
-  await t.exception(create(execution(), { uri: ['main', 'swarms/9lives'] }), /not a position for a swarm or a node/)
+  await t.exception(create(execution(), { uri: ['main', 'swarms/9lives'] }), /not a position for a swarm or a peer/)
   await t.exception(create(execution(), { uri: ['main', 'swarms/swarm-1'], args: ['soon'] }), /not a lease: soon/)
 })
 
-test('deploy: a node deployed into the swarm, in service, told where the lookup db is, registered at the master by this mrepo', async (t) => {
+test('deploy: a peer deployed into the swarm, in service, told where the lookup db is, registered at the master by this mrepo', async (t) => {
   const exec = execution(SWARM)
-  const s = sent({ 'boot/deploy': { mrepo: 'swarm-1/node-2', package: NODE_PACKAGE }, 'rns/join': { joined: 'swarm-1', uri: 'swarm-1/node-2', key: 'cc'.repeat(32), machine: 'm', folder: '/n2' } })
-  t.is(await deploy(exec, { uri: ['main', 'swarms/swarm-1/node-2'] }, { run: s.run }), null, 'it waits')
-  t.alike(await exec.job(), { mrepo: 'swarm-1/node-2', package: NODE_PACKAGE, registered: 'swarm-1/master' })
+  const s = sent({ 'boot/deploy': { mrepo: 'swarm-1/peer-2', package: PEER_PACKAGE }, 'rns/join': { joined: 'swarm-1', uri: 'swarm-1/peer-2', key: 'cc'.repeat(32), machine: 'm', folder: '/n2' } })
+  t.is(await deploy(exec, { uri: ['main', 'swarms/swarm-1/peer-2'] }, { run: s.run }), null, 'it waits')
+  t.alike(await exec.job(), { mrepo: 'swarm-1/peer-2', package: PEER_PACKAGE, registered: 'swarm-1/master' })
   t.alike(s.list, [
-    `boot/deploy swarms/swarm-1/node-2 ${NODE_PACKAGE}`,
-    'haicc swarms/swarm-1/node-2 service/initialise',
-    'haicc swarms/swarm-1/node-2 service/start',
-    `haicc swarms/swarm-1/node-2 rns/join . swarm-1 ${JSON.stringify(LOOKUP)}`,
-    `haicc swarms/swarm-1/master rns/register . ${JSON.stringify({ uri: 'swarm-1/node-2', key: 'cc'.repeat(32), machine: 'm', folder: '/n2', by: 'local/host' })}`
+    `boot/deploy swarms/swarm-1/peer-2 ${PEER_PACKAGE}`,
+    'haicc swarms/swarm-1/peer-2 service/initialise',
+    'haicc swarms/swarm-1/peer-2 service/start',
+    `haicc swarms/swarm-1/peer-2 rns/join . swarm-1 ${JSON.stringify(LOOKUP)}`,
+    `haicc swarms/swarm-1/master rns/register . ${JSON.stringify({ uri: 'swarm-1/peer-2', key: 'cc'.repeat(32), machine: 'm', folder: '/n2', by: 'local/host' })}`
   ], 'its commands, in order: the creator registers, by its own unique URI')
-  t.alike(await deploy(execution(SWARM, { output: { mrepo: 'swarm-1/node-2', package: NODE_PACKAGE, registered: 'swarm-1/master' } }), { uri: ['main', 'swarms/swarm-1/node-2'] }), { deployed: 'swarms/swarm-1/node-2', mrepo: 'swarm-1/node-2', package: NODE_PACKAGE, registered: 'swarm-1/master' }, 'resumed: answered')
-  await t.exception(deploy(execution(), { uri: ['main', 'swarms/swarm-1/node-2'] }), /not a swarm made here: swarms\/swarm-1 \(swarm\/create swarms\/swarm-1\)/)
-  await t.exception(deploy(execution(), { uri: ['main', 'node-2'] }), /not a swarm made here/)
+  t.alike(await deploy(execution(SWARM, { output: { mrepo: 'swarm-1/peer-2', package: PEER_PACKAGE, registered: 'swarm-1/master' } }), { uri: ['main', 'swarms/swarm-1/peer-2'] }), { deployed: 'swarms/swarm-1/peer-2', mrepo: 'swarm-1/peer-2', package: PEER_PACKAGE, registered: 'swarm-1/master' }, 'resumed: answered')
+  await t.exception(deploy(execution(), { uri: ['main', 'swarms/swarm-1/peer-2'] }), /not a swarm made here: swarms\/swarm-1 \(swarm\/create swarms\/swarm-1\)/)
+  await t.exception(deploy(execution(), { uri: ['main', 'peer-2'] }), /not a swarm made here/)
   await t.exception(deploy(execution(SWARM), { uri: ['main', 'swarms/swarm-1/master'] }), /is the swarm's master: there already/)
-  await t.exception(deploy(execution(SWARM, { error: 'rns/join: x' }), { uri: ['main', 'swarms/swarm-1/node-2'] }), /the node not deployed: rns\/join: x/)
+  await t.exception(deploy(execution(SWARM, { error: 'rns/join: x' }), { uri: ['main', 'swarms/swarm-1/peer-2'] }), /the peer not deployed: rns\/join: x/)
 })
 
 test('leave: taken out of the lookup db at the master, then torn down; status: asked of the master', async (t) => {
-  const files = { ...SWARM, 'main/swarms/swarm-1/node-2/.shortcuts.json': [{ mrepo: 'swarm-1/node-2', link: 'k' }] }
+  const files = { ...SWARM, 'main/swarms/swarm-1/peer-2/.shortcuts.json': [{ mrepo: 'swarm-1/peer-2', link: 'k' }] }
   const exec = execution(files)
   const s = sent({})
-  await leave(exec, { uri: ['main', 'swarms/swarm-1/node-2'] }, { run: s.run })
-  t.alike(await exec.job(), { mrepo: 'swarm-1/node-2' })
-  t.alike(s.list, ['haicc swarms/swarm-1/master rns/leave . swarm-1/node-2', 'boot/teardown swarms/swarm-1/node-2'])
-  t.alike(await leave(execution(files, { output: { mrepo: 'swarm-1/node-2' } }), { uri: ['main', 'swarms/swarm-1/node-2'] }), { left: 'swarms/swarm-1/node-2', mrepo: 'swarm-1/node-2' })
+  await leave(exec, { uri: ['main', 'swarms/swarm-1/peer-2'] }, { run: s.run })
+  t.alike(await exec.job(), { mrepo: 'swarm-1/peer-2' })
+  t.alike(s.list, ['haicc swarms/swarm-1/master rns/leave . swarm-1/peer-2', 'boot/teardown swarms/swarm-1/peer-2'])
+  t.alike(await leave(execution(files, { output: { mrepo: 'swarm-1/peer-2' } }), { uri: ['main', 'swarms/swarm-1/peer-2'] }), { left: 'swarms/swarm-1/peer-2', mrepo: 'swarm-1/peer-2' })
   await t.exception(leave(execution(files), { uri: ['main', 'swarms/swarm-1/master'] }), /it does not leave/)
-  await t.exception(leave(execution(files), { uri: ['main', 'swarms/swarm-1/node-9'] }), /no node there: swarms\/swarm-1\/node-9/)
+  await t.exception(leave(execution(files), { uri: ['main', 'swarms/swarm-1/peer-9'] }), /no peer there: swarms\/swarm-1\/peer-9/)
   const st = execution(files)
   t.alike(await status(st, { uri: ['main', 'swarms/swarm-1'] }), { ran: ['haicc', 'swarms/swarm-1/master', 'rns/status'] }, 'status: the master\'s rns/status, sent on to it')
   await t.exception(status(execution(), { uri: ['main', 'swarms/swarm-1'] }), /not a swarm made here/)

@@ -1,12 +1,12 @@
 # base-package-swarm
 
-The swarm protocol: a host's node management, a swarm made with its master, nodes deployed into it and registered.
+The swarm protocol: a host's peer management, a swarm made with its master, peers deployed into it and registered.
 
 Listed by the haicc mrepo, used on a host: `swarm/create` makes a swarm
 at a position with its master and its lookup db; `swarm/deploy` deploys
-a node below it, brings it into service and registers it; `swarm/status`
-says who is registered and active; `swarm/leave` takes a node out. The
-nodes are the cell, `haiccing/base-component-node`; what they run is
+a peer below it, brings it into service and registers it; `swarm/status`
+says who is registered and active; `swarm/leave` takes a peer out. The
+peers are the cell, `haiccing/base-component-peer`; what they run is
 theirs (`base-package-rns`).
 
 ## Links
@@ -29,23 +29,34 @@ below `main`.
 | action | at | arguments |
 |---|---|---|
 | `create` | the swarm's position, `swarms/swarm-1` | a lease in seconds, 15 when none |
-| `deploy` | a node's position below a swarm, `swarms/swarm-1/node-1` | none |
+| `deploy` | a peer's position below a swarm, `swarms/swarm-1/peer-1` | none |
 | `status` | the swarm's position | none |
-| `leave` | a node's position | none |
+| `leave` | a peer's position | none |
 
 ## Authority
 
 The host is the active authority over the swarms it creates: it deploys
-their nodes and registers them, each level registering what it created.
+their peers and registers them, each level registering what it created.
 One host, one master a swarm.
 
 ## Not built
 
-- A swarm removed as a whole: its nodes leave one by one, then its
+- A swarm removed as a whole: its peers leave one by one, then its
   master is torn down (`boot/teardown`) and its node deleted
   (`crud/delete`).
-- A node on another machine, or in a container; a second master; a node
+- A peer on another machine, or in a container; a second master; a peer
   joining a swarm another host created.
+
+## Releases
+
+- **Released with the peer component, in the same pass**: it deploys
+  `haiccing/base-component-peer`; released alone, against a manifest
+  that names the component it replaced (`base-component-node`),
+  `swarm/create` fails, not in the store nor the sources.
+- **An existing swarm torn down first**: a peer's persisted names
+  changed with the rename to peers (`rns/peer.json`, the lookup db's
+  role `peer`, the key named `peer`), so a swarm made before does not
+  carry over; no upgrade in place.
 
 ## Package
 

@@ -1,6 +1,6 @@
 {
   "name": "base-package-swarm",
-  "description": "Package: the swarm protocol, a host's node management: a swarm made with its master, its nodes deployed into it and registered.",
+  "description": "Package: the swarm protocol, a host's peer management: a swarm made with its master, its peers deployed into it and registered.",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -16,5 +16,12 @@
   },
   "scripts": {
     "test": "bare test/run.js"
+  },
+  "status": "unknown",
+  "pending": [],
+  "signoff": {
+    "package": null,
+    "integration": null,
+    "regression": null
   }
 }

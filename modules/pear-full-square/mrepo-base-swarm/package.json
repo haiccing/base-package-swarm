@@ -1,7 +1,7 @@
 {
   "name": "mrepo-base-swarm",
   "version": "0.1.0",
-  "description": "Module: the mrepo swarm protocol, a host's node management: a swarm made with its master, its nodes deployed into it and registered.",
+  "description": "Module: the mrepo swarm protocol, a host's peer management: a swarm made with its master, its peers deployed into it and registered.",
   "type": "module",
   "main": "index.js",
   "scripts": {
